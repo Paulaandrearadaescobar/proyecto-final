@@ -1,0 +1,614 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Nexus Kickz | Elite Sneaker Store</title>
+    <link rel='stylesheet' href='../css/styles.css'>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SHARE MODAL -->
+<div class="modal-bg" id="share-modal">
+    <div class="glass rounded-[36px] p-8 max-w-xs w-full mx-4 space-y-5">
+        <div class="flex justify-between items-center">
+            <h3 class="font-black italic uppercase text-lg">Compartir</h3>
+            <button onclick="closeModal('share-modal')" class="text-2xl text-gray-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p id="share-name" class="text-xs text-gray-400 italic"></p>
+        <div class="grid grid-cols-3 gap-3">
+            <button onclick="shareVia('whatsapp')" class="glass p-3 rounded-2xl text-center hover:bg-green-500/20 transition space-y-1"><div class="text-xl"><i class="fa-brands fa-whatsapp"></i></div><p class="text-[9px] font-black uppercase">WhatsApp</p></button>
+            <button onclick="shareVia('copy')" class="glass p-3 rounded-2xl text-center hover:bg-blue-500/20 transition space-y-1"><div class="text-xl"><i class="fa-solid fa-link"></i></div><p class="text-[9px] font-black uppercase">Copiar</p></button>
+            <button onclick="shareVia('instagram')" class="glass p-3 rounded-2xl text-center hover:bg-pink-500/20 transition space-y-1"><div class="text-xl"><i class="fa-brands fa-instagram"></i></div><p class="text-[9px] font-black uppercase">Instagram</p></button>
+        </div>
+    </div>
+</div>
+
+<!-- ADDRESS MODAL -->
+<div class="modal-bg" id="address-modal">
+    <div class="glass rounded-[36px] p-8 max-w-md w-full mx-4 space-y-5">
+        <div class="flex justify-between items-center">
+            <h3 class="font-black italic uppercase">Nueva Dirección</h3>
+            <button onclick="closeModal('address-modal')" class="text-2xl text-gray-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <input type="text" placeholder="Nombre de la dirección (Casa, Trabajo...)" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm outline-none focus:border-blue-500">
+            <input type="text" placeholder="Dirección completa" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm outline-none focus:border-blue-500">
+            <div class="grid grid-cols-2 gap-3">
+                <input type="text" placeholder="Ciudad" class="bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm outline-none">
+                <input type="text" placeholder="Barrio" class="bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm outline-none">
+            </div>
+            <input type="text" placeholder="Teléfono de contacto" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm outline-none">
+        </div>
+        <button onclick="saveAddress()" class="w-full bg-blue-600 py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-white hover:text-blue-600 transition">Guardar Dirección</button>
+    </div>
+</div>
+
+<!-- NAV -->
+<nav class="fixed top-0 w-full z-[100] glass border-b border-white/5 px-5 py-3 flex justify-between items-center gap-4">
+    <div class="text-xl font-extrabold italic tracking-tighter cursor-pointer flex-shrink-0" onclick="showSection('home')">
+        NEXUS<span class="text-blue-600">KICKZ.</span>
+    </div>
+    <!-- Search bar (desktop) -->
+    <div class="hidden lg:flex flex-1 max-w-sm relative">
+        <input type="text" id="nav-search" placeholder="Buscar producto o SKU..." onInput="handleSearch(this.value)" onFocus="showSearchSuggestions()" class="w-full bg-white/5 border border-white/10 rounded-full px-5 py-2 text-xs outline-none focus:border-blue-500 pr-10">
+        <button onclick="openSearchOverlay()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <div id="nav-suggestions" class="absolute top-full left-0 right-0 z-50 hidden mt-1 rounded-2xl overflow-hidden border border-white/10" style="background:#0f172a"></div>
+    </div>
+    <div class="hidden lg:flex gap-6 text-[10px] font-bold uppercase tracking-widest text-gray-400 flex-shrink-0">
+        <button onclick="showSection('store')" class="hover:text-white transition">Catálogo</button>
+        <button onclick="showSection('info')" class="hover:text-white transition">Info</button>
+        <button onclick="showSection('account')" class="hover:text-white transition">Mi Cuenta</button>
+        <button onclick="showSection('wishlist')" class="hover:text-white transition flex items-center gap-1"><i class="fa-regular fa-heart"></i><span id="wish-count" class="text-blue-500">0</span></button>
+    </div>
+    <div class="flex items-center gap-2">
+        <button onclick="openSearchOverlay()" class="lg:hidden glass w-9 h-9 rounded-full flex items-center justify-center text-sm"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button onclick="toggleCart(true)" class="bg-blue-600 px-4 py-2 rounded-full flex items-center gap-2 hover:scale-105 transition text-xs font-black">
+            <span id="cart-count">0</span> Carrito
+        </button>
+    </div>
+</nav>
+
+<!-- SEARCH OVERLAY (mobile + full) -->
+<div id="search-overlay" class="px-6 pb-20">
+    <div class="max-w-2xl mx-auto space-y-6">
+        <div class="flex items-center gap-4">
+            <button onclick="closeSearchOverlay()" class="text-gray-400 hover:text-white text-2xl"><i class="fa-solid fa-arrow-left"></i></button>
+            <div class="flex-1 relative">
+                <input type="text" id="overlay-search" placeholder="Busca por nombre o SKU..." onInput="handleOverlaySearch(this.value)"
+                    class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm outline-none focus:border-blue-500">
+                <span class="absolute right-5 top-1/2 -translate-y-1/2 text-xl"><i class="fa-solid fa-magnifying-glass"></i></span>
+            </div>
+        </div>
+        <div id="overlay-suggestions" class="space-y-2"></div>
+        <div>
+            <p class="text-[10px] font-black uppercase text-gray-500 tracking-widest mb-4">Búsquedas populares</p>
+            <div class="flex flex-wrap gap-2" id="trending-tags"></div>
+        </div>
+        <div id="search-results-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+    </div>
+</div>
+
+<!-- CART DRAWER -->
+<div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/60 z-[120] hidden backdrop-blur-sm"></div>
+<div id="cart-drawer" class="fixed right-0 top-0 h-full w-full max-w-md z-[130] p-6 flex flex-col border-l border-white/10">
+    <div class="flex justify-between items-center mb-6 border-b border-white/5 pb-4">
+        <h3 class="text-xl font-black italic uppercase">Mi <span class="text-blue-600">Carrito</span></h3>
+        <div class="flex gap-3 items-center">
+            <button onclick="clearCart()" class="text-[9px] font-black uppercase text-red-400 border border-red-500/30 px-3 py-1.5 rounded-full hover:bg-red-500/10 transition">Vaciar</button>
+            <button onclick="toggleCart(false)" class="text-2xl text-gray-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+    <div class="mt-6 pt-5 border-t border-white/10 space-y-4">
+        <div class="flex justify-between text-lg font-black italic"><span>TOTAL:</span><span id="cart-total">$0</span></div>
+        <button onclick="showSection('checkout'); toggleCart(false);" class="w-full bg-blue-600 py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-white hover:text-blue-600 transition text-sm">Finalizar Pedido <i class="fa-solid fa-arrow-right-long ml-1"></i></button>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════ HOME ═══════════════════════════════ -->
+<section id="home" class="section-view active !p-0">
+    <!-- Hero -->
+    <div class="h-[90vh] relative flex items-center justify-center overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1600" class="absolute inset-0 w-full h-full object-cover opacity-20">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#020617]"></div>
+        <div class="relative z-10 text-center px-6">
+            <p class="text-[10px] font-black uppercase tracking-[.5em] text-blue-500 mb-4">Colección 2026 · Neiva · Colombia</p>
+            <h1 class="text-6xl md:text-[120px] font-black italic uppercase leading-none tracking-tighter mb-6">ELITE<br><span class="text-blue-600">SNEAKERS.</span></h1>
+            <p class="text-gray-400 text-xs uppercase tracking-[0.3em] mb-8 italic">Calidad Premium · Envío Gratis · Garantía Original</p>
+            <div class="flex gap-4 justify-center flex-wrap">
+                <button onclick="showSection('store')" class="bg-blue-600 px-12 py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl shadow-blue-600/40 hover:scale-105 transition">Comprar Ahora</button>
+                <button onclick="document.getElementById('featured-section').scrollIntoView({behavior:'smooth'})" class="glass px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-white/10 transition">Ver Destacados</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banners Promocionales -->
+    <div class="px-6 md:px-12 py-16">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-8">
+                <h2 class="text-2xl font-black italic uppercase">Campañas <span class="text-blue-600">Activas</span></h2>
+                <div class="flex-1 h-px bg-white/5"></div>
+                <span class="text-[9px] font-black uppercase text-gray-500 tracking-widest">Promociones</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="banner-card h-48 md:h-64 md:col-span-2" style="background:linear-gradient(135deg,#1e3a5f,#0d1b2e)" onclick="showSection('store')">
+                    <div class="absolute inset-0 p-8 flex flex-col justify-end">
+                        <span class="text-[9px] font-black uppercase tracking-widest text-blue-400 mb-2">Nueva Temporada</span>
+                        <h3 class="text-3xl font-black italic uppercase text-white leading-tight">Colección<br>Running 2026</h3>
+                        <span class="mt-3 inline-block bg-blue-600 text-white text-[10px] font-black uppercase px-4 py-2 rounded-full w-fit">Hasta 40% OFF</span>
+                    </div>
+                </div>
+                <div class="space-y-5">
+                    <div class="banner-card h-[calc(50%-10px)]" style="background:linear-gradient(135deg,#1a1a2e,#16213e);min-height:96px" onclick="filterBy('cat','Urban',document.querySelector('.main-filter'))">
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end">
+                            <span class="text-[9px] font-black uppercase text-blue-400 mb-1">Urban</span>
+                            <h3 class="text-xl font-black italic uppercase text-white">Street Style</h3>
+                            <span class="text-[9px] text-blue-300 font-bold uppercase mt-1">Ver colección <i class="fa-solid fa-arrow-right-long"></i></span>
+                        </div>
+                    </div>
+                    <div class="banner-card" style="background:linear-gradient(135deg,#1a2e1a,#0d1f0d);min-height:96px" onclick="showSection('store')">
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end">
+                            <span class="text-[9px] font-black uppercase text-green-400 mb-1">Liquidación</span>
+                            <h3 class="text-xl font-black italic uppercase text-white">Últimas Piezas</h3>
+                            <span class="text-[9px] text-green-300 font-bold uppercase mt-1">-60% Descuento</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categorías principales -->
+    <div class="px-6 md:px-12 pb-16">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-8">
+                <h2 class="text-2xl font-black italic uppercase">Categorías <span class="text-blue-600">Principales</span></h2>
+                <div class="flex-1 h-px bg-white/5"></div>
+            </div>
+            <div id="brand-categories-grid" class="grid grid-cols-2 md:grid-cols-5 gap-4"></div>
+        </div>
+    </div>
+
+    <!-- Productos destacados -->
+    <div class="px-6 md:px-12 pb-20" id="featured-section">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-8">
+                <h2 class="text-2xl font-black italic uppercase">Productos <span class="text-blue-600">Destacados</span></h2>
+                <div class="flex-1 h-px bg-white/5"></div>
+                <button onclick="showSection('store')" class="text-[9px] font-black uppercase text-blue-500 hover:text-blue-400 transition">Ver todos <i class="fa-solid fa-arrow-right-long"></i></button>
+            </div>
+            <div id="featured-grid" class="grid grid-cols-2 md:grid-cols-4 gap-5"></div>
+        </div>
+    </div>
+
+    <!-- Comunidad y reseñas -->
+    <div class="px-6 md:px-12 pb-20">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-3 gap-5">
+            <div class="glass p-8 rounded-[32px] lg:col-span-2">
+                <div class="flex items-center gap-4 mb-5">
+                    <h3 class="text-xl font-black italic uppercase">Comunidad <span class="text-blue-600">Nexus</span></h3>
+                    <div class="flex-1 h-px bg-white/5"></div>
+                </div>
+                <p class="text-sm text-gray-400 italic leading-relaxed">Más de 2.000 sneakerheads en Neiva ya compran con nosotros. Esta semana llegaron nuevos drops de running y urban con tallas limitadas.</p>
+                <div class="grid sm:grid-cols-3 gap-3 mt-6">
+                    <div class="glass p-4 rounded-2xl text-center">
+                        <p class="text-2xl font-black italic text-blue-500">24h</p>
+                        <p class="text-[10px] font-black uppercase text-gray-500 tracking-widest">Entrega local</p>
+                    </div>
+                    <div class="glass p-4 rounded-2xl text-center">
+                        <p class="text-2xl font-black italic text-blue-500">100%</p>
+                        <p class="text-[10px] font-black uppercase text-gray-500 tracking-widest">Originales</p>
+                    </div>
+                    <div class="glass p-4 rounded-2xl text-center">
+                        <p class="text-2xl font-black italic text-blue-500">30 días</p>
+                        <p class="text-[10px] font-black uppercase text-gray-500 tracking-widest">Cambios</p>
+                    </div>
+                </div>
+            </div>
+            <div id="testimonials-grid" class="space-y-4"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ STORE ═══════════════════════════════ -->
+<section id="store" class="section-view px-4 md:px-10 pb-20">
+    <div class="max-w-[1700px] mx-auto overflow-visible">
+        <div class="flex items-end justify-between mb-8 border-b border-white/5 pb-6">
+            <h2 class="text-3xl font-black italic uppercase">Catálogo <span class="text-blue-600">2026</span></h2>
+            <p id="catalog-count" class="text-gray-500 text-[10px] font-bold uppercase tracking-widest italic">0 Items</p>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="glass p-5 rounded-[28px] mb-8 space-y-5 relative z-[80] overflow-visible" id="catalog-filters-panel">
+            <!-- Row 1: category + brand + sort -->
+            <div class="flex flex-wrap gap-3 items-center">
+                <span class="text-[9px] font-black uppercase text-gray-500 tracking-widest">Categoría:</span>
+                <button onclick="setCatFilter('all',this)" class="filter-chip active main-filter">Todo</button>
+                <button onclick="setCatFilter('Running',this)" class="filter-chip main-filter">Running</button>
+                <button onclick="setCatFilter('Urban',this)" class="filter-chip main-filter">Urban</button>
+                <div class="w-px h-5 bg-white/10 mx-1"></div>
+                <span class="text-[9px] font-black uppercase text-gray-500 tracking-widest">Marca:</span>
+                <div id="brand-filter-chips" class="flex flex-wrap gap-2"></div>
+                <div class="ml-auto relative w-full sm:w-auto" id="sort-dropdown">
+                    <button id="sort-toggle" onclick="toggleSortMenu()" class="sort-trigger glass text-[10px] font-black uppercase px-4 py-2 rounded-full outline-none cursor-pointer inline-flex items-center justify-between gap-2 w-full sm:w-auto sm:min-w-[220px]">
+                        <span id="sort-label">Ordenar: Relevancia</span>
+                        <i id="sort-chevron" class="fa-solid fa-chevron-down text-[9px]"></i>
+                    </button>
+                    <div id="sort-menu" class="sort-menu hidden absolute right-0 top-[calc(100%+10px)] w-full sm:min-w-[260px] z-[200] p-2 rounded-2xl">
+                        <button data-sort="default" onclick="setSortOption('default','Ordenar: Relevancia')" class="sort-item active">Relevancia</button>
+                        <button data-sort="price-asc" onclick="setSortOption('price-asc','Ordenar: Precio menor a mayor')" class="sort-item">Precio: Menor a Mayor</button>
+                        <button data-sort="price-desc" onclick="setSortOption('price-desc','Ordenar: Precio mayor a menor')" class="sort-item">Precio: Mayor a Menor</button>
+                        <button data-sort="name-asc" onclick="setSortOption('name-asc','Ordenar: Nombre A-Z')" class="sort-item">Nombre A-Z</button>
+                    </div>
+                    <select id="sort-select" class="hidden">
+                        <option value="default">Ordenar: Relevancia</option>
+                        <option value="price-asc">Precio: Menor a Mayor</option>
+                        <option value="price-desc">Precio: Mayor a Menor</option>
+                        <option value="name-asc">Nombre A-Z</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Row 2: price + talla + color -->
+            <div class="flex flex-wrap gap-6 items-center">
+                <div class="flex items-center gap-3 min-w-[220px]">
+                    <span class="text-[9px] font-black uppercase text-gray-500 tracking-widest whitespace-nowrap">Precio:</span>
+                    <input type="range" id="price-range" min="280000" max="705000" value="705000" step="5000" oninput="updatePriceLabel(this.value); applyFilters()" class="flex-1">
+                    <span id="price-label" class="text-[10px] font-black text-blue-400 whitespace-nowrap">$705K</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[9px] font-black uppercase text-gray-500 tracking-widest">Talla:</span>
+                    <div id="size-filter-chips" class="flex gap-1.5 flex-wrap"></div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[9px] font-black uppercase text-gray-500 tracking-widest">Color:</span>
+                    <div id="color-filter-chips" class="flex gap-2"></div>
+                </div>
+                <button onclick="resetFilters()" class="ml-auto text-[9px] font-black uppercase text-red-400 hover:text-red-300 transition">Limpiar Filtros</button>
+            </div>
+        </div>
+
+        <div id="active-filter-tags" class="flex flex-wrap gap-2 mb-5"></div>
+        <p id="results-count" class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-6"></p>
+        <div id="grid-store" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 relative z-[1]"></div>
+        <div id="catalog-pagination" class="mt-8 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between"></div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ DETAIL ═══════════════════════════════ -->
+<section id="detail" class="section-view px-4 md:px-10 pb-20">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <button onclick="showSection('store')" class="text-[9px] font-black text-blue-500 uppercase tracking-widest hover:text-blue-400 transition"><i class="fa-solid fa-arrow-left-long mr-1"></i>Volver</button>
+            <button onclick="openShare(currentDetailId)" class="glass px-4 py-2 rounded-full text-[9px] font-black uppercase hover:bg-white/10 transition">↗ Compartir</button>
+        </div>
+        <div class="glass rounded-[40px] overflow-hidden flex flex-col lg:flex-row shadow-2xl">
+            <!-- Gallery -->
+            <div class="lg:w-1/2 p-8 bg-white/[0.01] border-b lg:border-b-0 lg:border-r border-white/5">
+                <div class="relative aspect-square rounded-[28px] overflow-hidden mb-4 bg-white/5 flex items-center justify-center">
+                    <div id="det-brand-bg" class="absolute inset-0 flex items-center justify-center text-[100px] font-black text-white/5 italic pointer-events-none"></div>
+                    <img id="det-img" src="" class="w-full h-full object-cover transition duration-500 hover:scale-105 z-10">
+                </div>
+                <div id="det-thumbs" class="flex gap-3 overflow-x-auto pb-1"></div>
+            </div>
+            <!-- Info -->
+            <div class="lg:w-1/2 p-8 lg:p-10 space-y-6 overflow-y-auto">
+                <div id="det-stock-tag"></div>
+                <h2 id="det-title" class="text-3xl md:text-4xl font-black italic uppercase leading-tight tracking-tighter"></h2>
+                <p id="det-price" class="text-3xl font-black text-blue-500 italic"></p>
+
+                <!-- Color selector -->
+                <div>
+                    <p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-3">Color — <span id="selected-color-name" class="text-white">Negro</span></p>
+                    <div id="det-colors" class="flex gap-2"></div>
+                </div>
+
+                <!-- Size selector -->
+                <div>
+                    <p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-3">Talla</p>
+                    <div id="det-sizes" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="border-y border-white/5 py-5 grid grid-cols-2 gap-5">
+                    <div><p class="text-[9px] text-blue-500 font-black uppercase tracking-widest mb-1">Capellada</p><p id="det-mat" class="text-xs text-gray-400 italic"></p></div>
+                    <div><p class="text-[9px] text-blue-500 font-black uppercase tracking-widest mb-1">Suela</p><p id="det-spec" class="text-xs text-gray-400 italic"></p></div>
+                </div>
+                <p id="det-desc" class="text-sm text-gray-400 leading-relaxed italic"></p>
+
+                <!-- Qty + actions -->
+                <div class="space-y-3">
+                    <p class="text-[9px] font-black uppercase text-blue-500 tracking-widest">Cantidad</p>
+                    <div class="flex gap-3 items-center">
+                        <div class="qty-ctrl">
+                            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                            <input class="qty-num" id="det-qty" type="number" value="1" min="1" max="10" readonly>
+                            <button class="qty-btn" onclick="changeQty(1)">+</button>
+                        </div>
+                        <span class="text-[10px] text-gray-500 italic">Máx. 10</span>
+                    </div>
+                    <div class="flex gap-3 pt-1">
+                        <button id="add-btn" onclick="addToCart(currentDetailId)" class="flex-1 bg-blue-600 py-5 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-white hover:text-blue-600 transition shadow-xl shadow-blue-600/20">Añadir al Carrito</button>
+                        <button id="wish-btn-detail" onclick="toggleWishFromDetail()" class="glass px-5 rounded-2xl text-xl hover:bg-red-500/20 transition" title="Favoritos"><i class="fa-regular fa-heart"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related products -->
+        <div class="mt-14">
+            <div class="flex items-center gap-4 mb-6">
+                <h3 class="text-xl font-black italic uppercase">También te puede <span class="text-blue-600">gustar</span></h3>
+                <div class="flex-1 h-px bg-white/5"></div>
+            </div>
+            <div id="related-grid" class="grid grid-cols-2 md:grid-cols-4 gap-5"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ CHECKOUT ═══════════════════════════════ -->
+<section id="checkout" class="section-view px-4 md:px-10 pb-20">
+    <div class="max-w-5xl mx-auto grid lg:grid-cols-2 gap-10">
+        <div class="space-y-6">
+            <h2 class="text-3xl font-black italic uppercase">Finalizar <span class="text-blue-600">Compra.</span></h2>
+            <div class="glass p-8 rounded-[36px] space-y-4">
+                <p class="text-xs font-black uppercase text-blue-500 tracking-widest italic">Datos de Envío</p>
+                <input type="text" placeholder="Nombre Completo" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500">
+                <input type="text" placeholder="Dirección (Ej: Cra 5 # 10-20, Neiva)" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" placeholder="Barrio" class="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none">
+                    <input type="text" placeholder="Celular" class="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none">
+                </div>
+            </div>
+            <div class="glass p-8 rounded-[36px] space-y-4">
+                <p class="text-xs font-black uppercase text-blue-500 tracking-widest italic">Método de Pago</p>
+                <input type="text" placeholder="Número de Tarjeta" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" placeholder="MM/AA" class="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none">
+                    <input type="text" placeholder="CVC" class="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none">
+                </div>
+            </div>
+        </div>
+        <div class="glass p-8 rounded-[36px] h-fit sticky top-24 space-y-5">
+            <h3 class="text-lg font-black uppercase italic">Resumen de Orden</h3>
+            <div id="checkout-list" class="space-y-3 max-h-52 overflow-y-auto pr-1"></div>
+            <div class="border-t border-white/5 pt-5 space-y-2">
+                <div class="flex justify-between text-gray-400 text-sm italic"><span>Subtotal</span><span id="check-subtotal">$0</span></div>
+                <div class="flex justify-between text-emerald-500 text-sm font-bold italic"><span>Envío</span><span>GRATIS</span></div>
+                <div class="flex justify-between text-xl font-black italic pt-3"><span>TOTAL</span><span id="check-total">$0</span></div>
+            </div>
+            <button onclick="processOrder()" class="w-full bg-blue-600 py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-white hover:text-blue-600 transition text-sm">Confirmar y Pagar</button>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ ACCOUNT ═══════════════════════════════ -->
+<section id="account" class="section-view px-4 md:px-10 pb-20">
+    <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl font-black italic uppercase mb-8">Mi <span class="text-blue-600">Cuenta.</span></h2>
+
+        <!-- Profile header -->
+        <div class="glass p-8 rounded-[36px] flex flex-col sm:flex-row items-center gap-6 mb-8">
+            <div class="w-24 h-24 bg-blue-600 rounded-full flex items-center justify-center text-3xl font-black shadow-xl flex-shrink-0">PA</div>
+            <div class="flex-1 text-center sm:text-left">
+                <h3 class="text-2xl font-black italic uppercase">Paula Andrea</h3>
+                <p class="text-blue-500 text-[10px] font-black uppercase tracking-widest">Miembro Platinum</p>
+                <p class="text-gray-500 text-xs mt-1">paulaandrea@email.com</p>
+            </div>
+            <button onclick="showAccountTab('profile')" class="glass px-6 py-3 rounded-2xl text-[10px] font-black uppercase hover:bg-white/10 transition">Editar Perfil</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex gap-2 flex-wrap mb-8">
+            <button onclick="showAccountTab('orders')" class="account-tab active px-6 py-3 rounded-full text-[10px] font-black uppercase bg-blue-600 transition">Mis Pedidos</button>
+            <button onclick="showAccountTab('tracking')" class="account-tab px-6 py-3 rounded-full text-[10px] font-black uppercase glass hover:bg-white/10 transition">Seguimiento</button>
+            <button onclick="showAccountTab('addresses')" class="account-tab px-6 py-3 rounded-full text-[10px] font-black uppercase glass hover:bg-white/10 transition">Direcciones</button>
+            <button onclick="showAccountTab('profile')" class="account-tab px-6 py-3 rounded-full text-[10px] font-black uppercase glass hover:bg-white/10 transition">Editar Perfil</button>
+        </div>
+
+        <!-- Tab: Orders -->
+        <div id="tab-orders" class="account-tab-content">
+            <div class="glass rounded-[28px] overflow-hidden">
+                <div class="grid grid-cols-5 gap-3 px-6 py-4 border-b border-white/5 text-[9px] font-black uppercase text-gray-500 tracking-widest">
+                    <span>Pedido</span><span>Fecha</span><span>Productos</span><span>Total</span><span>Estado</span>
+                </div>
+                <div id="orders-list" class="divide-y divide-white/5"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Tracking -->
+        <div id="tab-tracking" class="account-tab-content hidden">
+            <div class="glass p-8 rounded-[36px] space-y-6">
+                <h3 class="text-lg font-black italic uppercase">Seguimiento de Pedido</h3>
+                <div class="flex gap-3">
+                    <input type="text" id="track-input" placeholder="Número de guía (Ej: NX-2026-047)" class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm outline-none focus:border-blue-500">
+                    <button onclick="simulateTracking()" class="bg-blue-600 px-6 rounded-2xl font-black text-[10px] uppercase">Rastrear</button>
+                </div>
+                <div id="track-result" class="hidden space-y-0">
+                    <p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-4">Pedido #NX-2026-047 — Nike Vapor 105</p>
+                    <div class="flex items-center gap-0 mb-6">
+                        <div class="track-step-done flex flex-col items-center gap-2"><div class="t-circle bg-blue-600 border-blue-600 text-white"><i class="fa-solid fa-check"></i></div><p class="text-[9px] font-black uppercase text-center">Confirmado</p></div>
+                        <div class="t-line track-step-done"></div>
+                        <div class="track-step-done flex flex-col items-center gap-2"><div class="t-circle bg-blue-600 border-blue-600 text-white"><i class="fa-solid fa-check"></i></div><p class="text-[9px] font-black uppercase text-center">Preparando</p></div>
+                        <div class="t-line track-step-done"></div>
+                        <div class="track-step-current flex flex-col items-center gap-2"><div class="t-circle border-blue-500 text-blue-500"><i class="fa-solid fa-truck-fast"></i></div><p class="text-[9px] font-black uppercase text-center text-blue-400">En camino</p></div>
+                        <div class="t-line"></div>
+                        <div class="flex flex-col items-center gap-2"><div class="t-circle"><i class="fa-regular fa-circle-check"></i></div><p class="text-[9px] font-black uppercase text-center text-gray-500">Entregado</p></div>
+                    </div>
+                    <div class="bg-blue-600/10 border border-blue-500/20 rounded-2xl p-5 text-sm text-gray-300">
+                        <i class="fa-solid fa-box-open mr-2 text-blue-400"></i>Tu paquete está en camino desde <strong>Bogotá</strong> hacia <strong>Neiva, Huila</strong>.<br>
+                        <span class="text-[10px] text-gray-500">Última actualización: Hoy 09:42 AM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Addresses -->
+        <div id="tab-addresses" class="account-tab-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-black italic uppercase">Mis Direcciones</h3>
+                <button onclick="openModal('address-modal')" class="bg-blue-600 px-6 py-3 rounded-2xl text-[10px] font-black uppercase hover:scale-105 transition">+ Nueva</button>
+            </div>
+            <div id="addresses-list" class="grid sm:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Tab: Edit Profile -->
+        <div id="tab-profile" class="account-tab-content hidden">
+            <div class="glass p-8 rounded-[36px] space-y-5 max-w-xl">
+                <h3 class="text-lg font-black italic uppercase">Editar Perfil</h3>
+                <div class="space-y-4">
+                    <div><p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-2">Nombre completo</p>
+                        <input type="text" value="Paula Andrea" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500"></div>
+                    <div><p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-2">Correo electrónico</p>
+                        <input type="email" value="paulaandrea@email.com" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500"></div>
+                    <div><p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-2">Teléfono</p>
+                        <input type="tel" placeholder="+57 300 000 0000" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500"></div>
+                    <div><p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-2">Nueva Contraseña</p>
+                        <input type="password" placeholder="••••••••" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500"></div>
+                </div>
+                <button onclick="showToast('Perfil actualizado correctamente')" class="w-full bg-blue-600 py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-white hover:text-blue-600 transition">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ WISHLIST ═══════════════════════════════ -->
+<section id="wishlist" class="section-view px-4 md:px-10 pb-20">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex items-center justify-between mb-10">
+            <h2 class="text-3xl font-black italic uppercase">Mis <span class="text-blue-600">Favoritos.</span></h2>
+            <button onclick="clearWishlist()" class="glass px-5 py-2 rounded-full text-[9px] font-black uppercase text-red-400 hover:bg-red-500/10 transition">Limpiar</button>
+        </div>
+        <div id="wish-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="wish-empty" class="hidden text-center py-24 space-y-4">
+            <p class="text-6xl"><i class="fa-regular fa-heart"></i></p>
+            <p class="text-gray-400 text-sm italic">No tienes favoritos aún.</p>
+            <button onclick="showSection('store')" class="bg-blue-600 px-10 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:scale-105 transition">Explorar Catálogo</button>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ INFO ═══════════════════════════════ -->
+<section id="info" class="section-view pb-20">
+    <!-- Sub-nav -->
+    <div class="glass border-b border-white/5 px-6 flex gap-1 flex-wrap sticky top-[68px] z-50">
+        <button onclick="showInfoTab('about')" class="info-tab-btn px-5 py-4 text-[10px] font-black uppercase tracking-widest transition border-b-2 border-blue-600 text-white">Sobre Nosotros</button>
+        <button onclick="showInfoTab('contact')" class="info-tab-btn px-5 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-white transition border-b-2 border-transparent">Contacto</button>
+        <button onclick="showInfoTab('faq')" class="info-tab-btn px-5 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-white transition border-b-2 border-transparent">Preguntas Frecuentes</button>
+        <button onclick="showInfoTab('returns')" class="info-tab-btn px-5 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-white transition border-b-2 border-transparent">Devoluciones</button>
+    </div>
+
+    <!-- About -->
+    <div id="info-about" class="px-6 max-w-4xl mx-auto pt-14">
+        <h2 class="text-4xl font-black italic uppercase mb-2">Sobre <span class="text-blue-600">Nosotros.</span></h2>
+        <p class="text-gray-400 text-sm mb-10 italic">La tienda sneaker más exclusiva del Huila.</p>
+        <div class="grid md:grid-cols-3 gap-5 mb-10">
+            <div class="glass p-6 rounded-[28px] text-center"><div class="text-4xl font-black text-blue-600 italic mb-2">5+</div><p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">Años de experiencia</p></div>
+            <div class="glass p-6 rounded-[28px] text-center"><div class="text-4xl font-black text-blue-600 italic mb-2">2K+</div><p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">Clientes satisfechos</p></div>
+            <div class="glass p-6 rounded-[28px] text-center"><div class="text-4xl font-black text-blue-600 italic mb-2">50+</div><p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">Modelos disponibles</p></div>
+        </div>
+        <div class="space-y-6 text-sm text-gray-400 leading-relaxed">
+            <p><strong class="text-white">NEXUS KICKZ</strong> nació en el Barrio Quirinal de Neiva con una visión clara: traer la cultura sneaker internacional a la capital del Huila. Somos apasionados por el calzado deportivo de alto rendimiento y la moda urbana.</p>
+            <p>Cada par que vendemos es verificado con su SKU original y viene en caja sellada de fábrica. No vendemos réplicas. No vendemos imitaciones. Solo lo auténtico.</p>
+        </div>
+    </div>
+
+    <!-- Contact -->
+    <div id="info-contact" class="px-6 max-w-4xl mx-auto pt-14 hidden">
+        <h2 class="text-4xl font-black italic uppercase mb-10">Contáctanos<span class="text-blue-600">.</span></h2>
+        <div class="grid md:grid-cols-2 gap-8">
+            <div class="space-y-4">
+                <div><p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-2">Nombre</p>
+                    <input type="text" placeholder="Tu nombre completo" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500"></div>
+                <div><p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-2">Correo</p>
+                    <input type="email" placeholder="tu@email.com" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500"></div>
+                <div><p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-2">Asunto</p>
+                    <select class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500 bg-[#020617]">
+                        <option>Consulta sobre pedido</option><option>Información de producto</option><option>Devolución</option><option>Otro</option>
+                    </select></div>
+                <div><p class="text-[9px] font-black uppercase text-blue-500 tracking-widest mb-2">Mensaje</p>
+                    <textarea placeholder="Escribe tu mensaje..." rows="4" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm outline-none focus:border-blue-500 resize-none"></textarea></div>
+                <button onclick="showToast('Mensaje enviado. Te respondemos pronto.')" class="w-full bg-blue-600 py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-white hover:text-blue-600 transition">Enviar Mensaje <i class="fa-solid fa-paper-plane ml-1"></i></button>
+            </div>
+            <div class="glass p-8 rounded-[36px] space-y-5">
+                <h3 class="text-lg font-black italic uppercase">Encuéntranos</h3>
+                <div class="space-y-4 text-sm text-gray-400">
+                    <div class="flex gap-3"><span class="text-blue-500"><i class="fa-solid fa-location-dot"></i></span><div><p class="text-white font-bold text-xs">Dirección</p><p>Barrio Quirinal, Neiva, Huila</p></div></div>
+                    <div class="flex gap-3"><span class="text-blue-500"><i class="fa-solid fa-phone"></i></span><div><p class="text-white font-bold text-xs">Teléfono</p><p>+57 318 000 0000</p></div></div>
+                    <div class="flex gap-3"><span class="text-blue-500"><i class="fa-solid fa-envelope"></i></span><div><p class="text-white font-bold text-xs">Email</p><p>hola@nexuskickz.co</p></div></div>
+                    <div class="flex gap-3"><span class="text-blue-500"><i class="fa-regular fa-clock"></i></span><div><p class="text-white font-bold text-xs">Horario</p><p>Lun–Sáb: 9am–7pm</p></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div id="info-faq" class="px-6 max-w-3xl mx-auto pt-14 hidden">
+        <h2 class="text-4xl font-black italic uppercase mb-10">Preguntas <span class="text-blue-600">Frecuentes.</span></h2>
+        <div class="space-y-3" id="faq-list"></div>
+    </div>
+
+    <!-- Returns -->
+    <div id="info-returns" class="px-6 max-w-4xl mx-auto pt-14 hidden">
+        <h2 class="text-4xl font-black italic uppercase mb-10">Política de <span class="text-blue-600">Devoluciones.</span></h2>
+        <div class="grid md:grid-cols-3 gap-5 mb-10">
+            <div class="glass p-6 rounded-[28px] text-center"><div class="text-3xl mb-3 text-blue-400"><i class="fa-regular fa-calendar-days"></i></div><h3 class="text-lg font-black italic uppercase mb-2">30 Días</h3><p class="text-xs text-gray-400">Para solicitar devolución o cambio</p></div>
+            <div class="glass p-6 rounded-[28px] text-center"><div class="text-3xl mb-3 text-blue-400"><i class="fa-solid fa-money-bill-wave"></i></div><h3 class="text-lg font-black italic uppercase mb-2">Sin Costo</h3><p class="text-xs text-gray-400">Primera devolución totalmente gratis</p></div>
+            <div class="glass p-6 rounded-[28px] text-center"><div class="text-3xl mb-3 text-blue-400"><i class="fa-regular fa-credit-card"></i></div><h3 class="text-lg font-black italic uppercase mb-2">Reembolso</h3><p class="text-xs text-gray-400">En 3–5 días hábiles al método original</p></div>
+        </div>
+        <div class="space-y-5 text-sm text-gray-400 leading-relaxed">
+            <div class="glass p-6 rounded-[28px]">
+                <h3 class="text-white font-black uppercase text-xs mb-3">¿Cómo iniciar una devolución?</h3>
+                <ol class="space-y-1.5 list-decimal list-inside">
+                    <li>Ingresa a tu cuenta y entra a Mis Pedidos</li>
+                    <li>Selecciona el pedido y el artículo a devolver</li>
+                    <li>Indica el motivo de la devolución</li>
+                    <li>Recibirás una etiqueta de envío por correo</li>
+                    <li>Empaca el producto en su caja original</li>
+                </ol>
+            </div>
+            <div class="glass p-6 rounded-[28px]">
+                <h3 class="text-white font-black uppercase text-xs mb-3">Productos NO retornables</h3>
+                <p>Artículos usados, sin caja original, dañados por mal uso, o de edición especial marcados como "Venta Final".</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="glass border-t border-white/5 py-14 px-6 md:px-12 mt-16">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-10 mb-10">
+        <div class="md:col-span-2 space-y-4">
+            <h3 class="text-2xl font-black italic tracking-tighter uppercase">NEXUS<span class="text-blue-600">KICKZ.</span></h3>
+            <p class="text-gray-500 text-sm max-w-sm italic">Barrio Quirinal, Neiva, Huila. La cultura sneaker colombiana con estándares internacionales.</p>
+        </div>
+        <div class="space-y-3">
+            <p class="text-xs font-black uppercase text-blue-500 italic tracking-widest">Soporte</p>
+            <ul class="text-[11px] text-gray-500 space-y-2 italic uppercase">
+                <li class="cursor-pointer hover:text-white transition" onclick="showSection('info');showInfoTab('faq')">Preguntas Frecuentes</li>
+                <li class="cursor-pointer hover:text-white transition" onclick="showSection('info');showInfoTab('returns')">Devoluciones</li>
+                <li class="cursor-pointer hover:text-white transition" onclick="showSection('info');showInfoTab('contact')">Contacto</li>
+            </ul>
+        </div>
+        <div class="space-y-3">
+            <p class="text-xs font-black uppercase text-blue-500 italic tracking-widest">Mi Cuenta</p>
+            <ul class="text-[11px] text-gray-500 space-y-2 italic uppercase">
+                <li class="cursor-pointer hover:text-white transition" onclick="showSection('account')">Mis Pedidos</li>
+                <li class="cursor-pointer hover:text-white transition" onclick="showSection('wishlist')">Favoritos</li>
+                <li class="cursor-pointer hover:text-white transition" onclick="showSection('account');showAccountTab('profile')">Editar Perfil</li>
+            </ul>
+        </div>
+    </div>
+    <div class="border-t border-white/5 pt-8 text-center text-[9px] text-gray-600 uppercase tracking-widest font-bold">
+        ©️ 2026 Nexus Kickz | Paula Andrea | Proyecto de Aula
+    </div>
+</footer>
+
+<script src='../javascript/app.js'></script>
+</body>
+</html>
